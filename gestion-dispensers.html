@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Dispensers Frío/Calor - Cuotas y Comodatos</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .backup-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .summary-card .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .summary-card .value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .summary-card.danger .value { color: var(--danger); }
+    .summary-card.warning .value { color: var(--warning); }
+    .summary-card.info .value { color: var(--info); }
+
+    .summary-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+
+    .btn-header { background: rgba(255,255,255,0.15); color: #fff; padding: 7px 12px; font-size: 0.82rem; }
+    .btn-header:hover { background: rgba(255,255,255,0.25); }
+
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .btn-danger-ghost { background: transparent; color: var(--danger); padding: 6px 9px; font-size: 0.82rem; }
+    .btn-danger-ghost:hover { background: var(--danger-bg); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    .price-preview {
+      background: var(--info-bg);
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+    }
+
+    .price-preview strong {
+      font-size: 1.15rem;
+    }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .client-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .client-card.status-vencida { border-left-color: var(--danger); }
+    .client-card.status-pendiente { border-left-color: var(--warning); }
+    .client-card.status-ok { border-left-color: var(--success); }
+
+    .client-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .client-address {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .client-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-neutral { background: #f1f5f9; color: #475569; }
+
+    .client-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .info-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .info-block .title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s;
+    }
+
+    .progress-bar-fill.complete { background: var(--success); }
+
+    .client-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .history-box {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+      display: none;
+      overflow-x: auto;
+    }
+
+    .history-box.open { display: block; }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .history-table th, .history-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal h3 {
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .client-actions { justify-content: stretch; }
+      .client-actions button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Gestión de Dispensers Frío/Calor</h1>
+      <p id="currentMonthLabel">Control de cuotas, cánones y mínimos de comodato</p>
+    </div>
+    <div class="backup-controls">
+      <button type="button" class="btn-header" onclick="exportBackup()">Respaldar datos</button>
+      <button type="button" class="btn-header" onclick="document.getElementById('importFile').click()">Restaurar</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)" />
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="summary-grid">
+    <div class="summary-card">
+      <div class="label">Domicilios Activos</div>
+      <div class="value" id="statTotal">0</div>
+      <div class="sub" id="statBreakdown">0 comodatos · 0 alquileres · 0 ventas</div>
+    </div>
+    <div class="summary-card danger">
+      <div class="label">Cuotas / Cánones Vencidos</div>
+      <div class="value" id="statVencidas">0</div>
+      <div class="sub">Pasado el día 10 o meses anteriores</div>
+    </div>
+    <div class="summary-card warning">
+      <div class="label">Pendientes del Mes Actual</div>
+      <div class="value" id="statPendientesMes">0</div>
+      <div class="sub">Cuotas o cánones aún sin cobrar</div>
+    </div>
+    <div class="summary-card info">
+      <div class="label">Bidones por Entregar (Mes)</div>
+      <div class="value" id="statBidonesFaltantes">0</div>
+      <div class="sub">Para cumplir mínimos de comodato</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2>+ Registrar Nuevo Domicilio / Equipo</h2>
+      <button type="button" class="btn-outline btn-sm" id="toggleFormBtn" onclick="toggleForm()">Ocultar formulario</button>
+    </div>
+
+    <form id="contractForm" onsubmit="handleCreateContract(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="domicilio">Domicilio (Identificador principal) *</label>
+          <input type="text" id="domicilio" placeholder="Ej: Av. Mitre 450, Piso 2" required />
+        </div>
+
+        <div class="form-group">
+          <label for="referencia">Contacto / Referencia (opcional)</label>
+          <input type="text" id="referencia" placeholder="Ej: Estudio Jurídico / Sr. Gómez" />
+        </div>
+
+        <div class="form-group">
+          <label for="fechaInicio">Fecha de entrega / inicio *</label>
+          <input type="date" id="fechaInicio" required onchange="updatePreview()" />
+        </div>
+
+        <div class="form-group">
+          <label for="modalidad">Modalidad de contratación *</label>
+          <select id="modalidad" onchange="onModalidadChange()">
+            <option value="comodato">Comodato (con consumo mínimo mensual)</option>
+            <option value="alquiler">Alquiler Mensual ($35.000 base)</option>
+            <option value="cuotas">Venta en Cuotas (hasta 6 cuotas de $50.000 base)</option>
+            <option value="contado">Venta al Contado</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupCombo">
+          <label for="comboSelect">Combo mínimo mensual *</label>
+          <select id="comboSelect" onchange="updatePreview()">
+            <option value="20L_4">4 unid. de 20L ($48.000 base)</option>
+            <option value="20L_8">8 unid. de 20L ($72.000 base)</option>
+            <option value="20L_12">12 unid. de 20L ($96.000 base)</option>
+            <option value="12L_4">4 unid. de 12L ($34.800 base)</option>
+            <option value="12L_8">8 unid. de 12L ($52.800 base)</option>
+            <option value="12L_12">12 unid. de 12L ($70.800 base)</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="groupCuotas">
+          <label for="cantCuotas">Cantidad de cuotas (1 a 6) *</label>
+          <select id="cantCuotas" onchange="updatePreview()">
+            <option value="1">1 cuota</option>
+            <option value="2">2 cuotas</option>
+            <option value="3">3 cuotas</option>
+            <option value="4">4 cuotas</option>
+            <option value="5">5 cuotas</option>
+            <option value="6" selected>6 cuotas</option>
+          </select>
+        </div>
+
+        <div class="form-group hidden" id="groupContado">
+          <label for="precioContado">Monto base contado ($) *</label>
+          <input type="number" id="precioContado" value="300000" min="1" step="100" oninput="updatePreview()" />
+        </div>
+
+        <div class="form-group">
+          <label for="medioPago">Condición de pago habitual *</label>
+          <select id="medioPago" onchange="updatePreview()">
+            <option value="efectivo">Efectivo (Neto sin IVA)</option>
+            <option value="digital">Pago Digital (+21% IVA)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="price-preview" id="pricePreview">
+        <span id="previewDetail">Importe mensual estimado:</span>
+        <strong id="previewAmount">$48.000</strong>
+      </div>
+
+      <div class="error-msg" id="formError"></div>
+
+      <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+        <button type="submit" class="btn-primary">Guardar Domicilio</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="toolbar">
+    <div class="filter-tabs" id="filterTabs">
+      <button type="button" class="tab-btn active" data-filter="todos" onclick="setFilter('todos')">Todos</button>
+      <button type="button" class="tab-btn" data-filter="vencidas" onclick="setFilter('vencidas')">Cuotas Vencidas</button>
+      <button type="button" class="tab-btn" data-filter="pendientes_pago" onclick="setFilter('pendientes_pago')">Pendientes del Mes</button>
+      <button type="button" class="tab-btn" data-filter="faltan_bidones" onclick="setFilter('faltan_bidones')">Faltan Entregar Bidones</button>
+      <button type="button" class="tab-btn" data-filter="digitales" onclick="setFilter('digitales')">Pagos Digitales (Conciliar)</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Buscar por domicilio o referencia..." oninput="renderList()" />
+    </div>
+  </section>
+
+  <section class="client-list" id="clientList"></section>
+</div>
+
+<div class="modal-backdrop" id="payModal">
+  <div class="modal">
+    <h3>Registrar Cobro</h3>
+    <p id="modalSubtitle">Domicilio</p>
+
+    <div class="form-group">
+      <label for="payPeriodSelect">Período / Cuota a cobrar</label>
+      <select id="payPeriodSelect" onchange="updateModalAmount()"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="payMethodSelect">Medio de pago recibido</label>
+      <select id="payMethodSelect" onchange="updateModalAmount()">
+        <option value="efectivo">Efectivo (Neto sin IVA)</option>
+        <option value="digital">Pago Digital (+21% IVA)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="payDateInput">Fecha de pago</label>
+      <input type="date" id="payDateInput" />
+    </div>
+
+    <div class="form-group">
+      <label for="payNoteInput">Comprobante / Nota (opcional)</label>
+      <input type="text" id="payNoteInput" placeholder="Ej: Transferencia MP #4821" />
+    </div>
+
+    <div class="price-preview" style="margin-top: 8px;">
+      <span>Total a cobrar:</span>
+      <strong id="modalFinalAmount">$0</strong>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" onclick="closePayModal()">Cancelar</button>
+      <button type="button" class="btn-success" onclick="confirmPayment()">Confirmar Pago</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "dispensers_control_v1";
+
+  const COMBOS = {
+    "20L_4":  { label: "4 unid. 20L",  litros: "20L", minUnits: 4,  basePrice: 48000 },
+    "20L_8":  { label: "8 unid. 20L",  litros: "20L", minUnits: 8,  basePrice: 72000 },
+    "20L_12": { label: "12 unid. 20L", litros: "20L", minUnits: 12, basePrice: 96000 },
+    "12L_4":  { label: "4 unid. 12L",  litros: "12L", minUnits: 4,  basePrice: 34800 },
+    "12L_8":  { label: "8 unid. 12L",  litros: "12L", minUnits: 8,  basePrice: 52800 },
+    "12L_12": { label: "12 unid. 12L", litros: "12L", minUnits: 12, basePrice: 70800 }
+  };
+
+  let contracts = [];
+  let currentFilter = "todos";
+  let activeModalContractId = null;
+
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getCurrentMonthKey() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function formatMonthKey(ym) {
+    const [y, m] = ym.split("-");
+    const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+    return `${meses[parseInt(m, 10) - 1]} ${y}`;
+  }
+
+  function addMonths(ym, count) {
+    const [y, m] = ym.split("-").map(Number);
+    const date = new Date(y, m - 1 + count, 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  function formatMoney(num) {
+    return "$" + Math.round(num).toLocaleString("es-AR");
+  }
+
+  function calcFinalAmount(basePrice, method) {
+    return method === "digital" ? Math.round(basePrice * 1.21) : Math.round(basePrice);
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      contracts = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      contracts = [];
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(contracts));
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    loadData();
+    document.getElementById("fechaInicio").value = getTodayISO();
+    document.getElementById("currentMonthLabel").textContent =
+      `Período activo: ${formatMonthKey(getCurrentMonthKey())} · Vencimiento cuota 2+: del 1 al 10 de cada mes`;
+    onModalidadChange();
+    renderAll();
+  });
+
+  function toggleForm() {
+    const form = document.getElementById("contractForm");
+    const btn = document.getElementById("toggleFormBtn");
+    form.classList.toggle("hidden");
+    btn.textContent = form.classList.contains("hidden") ? "Mostrar formulario" : "Ocultar formulario";
+  }
+
+  function onModalidadChange() {
+    const mod = document.getElementById("modalidad").value;
+    document.getElementById("groupCombo").classList.toggle("hidden", mod !== "comodato");
+    document.getElementById("groupCuotas").classList.toggle("hidden", mod !== "cuotas");
+    document.getElementById("groupContado").classList.toggle("hidden", mod !== "contado");
+    updatePreview();
+  }
+
+  function getBasePriceFromForm() {
+    const mod = document.getElementById("modalidad").value;
+    if (mod === "comodato") {
+      const key = document.getElementById("comboSelect").value;
+      return COMBOS[key].basePrice;
+    }
+    if (mod === "alquiler") return 35000;
+    if (mod === "cuotas") return 50000;
+    if (mod === "contado") {
+      const val = parseFloat(document.getElementById("precioContado").value);
+      return isNaN(val) || val <= 0 ? 0 : val;
+    }
+    return 0;
+  }
+
+  function updatePreview() {
+    const mod = document.getElementById("modalidad").value;
+    const method = document.getElementById("medioPago").value;
+    const base = getBasePriceFromForm();
+    const final = calcFinalAmount(base, method);
+    const ivaText = method === "digital" ? " (incluye 21% IVA)" : " (Neto sin IVA)";
+
+    let detail = "";
+    if (mod === "comodato") {
+      const combo = COMBOS[document.getElementById("comboSelect").value];
+      detail = `Canon mensual Comodato (${combo.label})${ivaText}:`;
+    } else if (mod === "alquiler") {
+      detail = `Canon mensual Alquiler${ivaText}:`;
+    } else if (mod === "cuotas") {
+      const n = parseInt(document.getElementById("cantCuotas").value, 10);
+      detail = `${n} cuota(s) de ${formatMoney(final)} · Total equipo: ${formatMoney(final * n)}${ivaText}`;
+    } else {
+      detail = `Pago único Venta al Contado${ivaText}:`;
+    }
+
+    document.getElementById("previewDetail").textContent = detail;
+    document.getElementById("previewAmount").textContent = formatMoney(final);
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("formError");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  function clearError() {
+    const el = document.getElementById("formError");
+    el.style.display = "none";
+  }
+
+  function handleCreateContract(e) {
+    e.preventDefault();
+    clearError();
+
+    const domicilio = document.getElementById("domicilio").value.trim();
+    const referencia = document.getElementById("referencia").value.trim();
+    const fechaInicio = document.getElementById("fechaInicio").value;
+    const modalidad = document.getElementById("modalidad").value;
+    const medioPago = document.getElementById("medioPago").value;
+
+    if (!domicilio) {
+      showError("Ingresá el domicilio del cliente.");
+      return;
+    }
+    if (!fechaInicio) {
+      showError("Seleccioná la fecha de inicio/entrega.");
+      return;
+    }
+
+    const basePrice = getBasePriceFromForm();
+    if (basePrice <= 0) {
+      showError("El monto base debe ser mayor a $0.");
+      return;
+    }
+
+    const newContract = {
+      id: Date.now().toString(),
+      domicilio,
+      referencia,
+      fechaInicio,
+      startMonth: fechaInicio.slice(0, 7),
+      modalidad,
+      medioPago,
+      basePrice,
+      comboKey: modalidad === "comodato" ? document.getElementById("comboSelect").value : null,
+      totalCuotas: modalidad === "cuotas" ? parseInt(document.getElementById("cantCuotas").value, 10) : (modalidad === "contado" ? 1 : null),
+      payments: [],
+      deliveries: {}
+    };
+
+    contracts.unshift(newContract);
+    saveData();
+
+    document.getElementById("domicilio").value = "";
+    document.getElementById("referencia").value = "";
+    renderAll();
+  }
+
+  function getScheduleForContract(c) {
+    const currentYM = getCurrentMonthKey();
+    const today = new Date();
+    const currentDay = today.getDate();
+    const items = [];
+
+    if (c.modalidad === "contado") {
+      const paid = c.payments.find(p => p.cuotaNum === 1);
+      const isPastMonth = c.startMonth < currentYM;
+      items.push({
+        key: "cuota_1",
+        cuotaNum: 1,
+        periodYM: c.startMonth,
+        label: `Pago Contado (${formatMonthKey(c.startMonth)})`,
+        paid: !!paid,
+        payment: paid || null,
+        overdue: !paid && isPastMonth,
+        dueThisMonth: !paid && c.startMonth === currentYM
+      });
+      return items;
+    }
+
+    if (c.modalidad === "cuotas") {
+      for (let i = 1; i <= c.totalCuotas; i++) {
+        const periodYM = addMonths(c.startMonth, i - 1);
+        const paid = c.payments.find(p => p.cuotaNum === i);
+        let overdue = false;
+        let dueThisMonth = false;
+
+        if (!paid) {
+          if (periodYM < currentYM) {
+            overdue = true;
+          } else if (periodYM === currentYM) {
+            if (i >= 2 && currentDay > 10) {
+              overdue = true;
+            } else {
+              dueThisMonth = true;
+            }
+          }
+        }
+
+        items.push({
+          key: `cuota_${i}`,
+          cuotaNum: i,
+          periodYM,
+          label: `Cuota ${i}/${c.totalCuotas} · ${formatMonthKey(periodYM)}${i >= 2 ? " (Vto. 10)" : " (Mes inicio)"}`,
+          paid: !!paid,
+          payment: paid || null,
+          overdue,
+          dueThisMonth
+        });
+      }
+      return items;
+    }
+
+    let idx = 0;
+    let iterYM = c.startMonth;
+    const limitYM = iterYM > currentYM ? iterYM : currentYM;
+
+    while (iterYM <= limitYM) {
+      idx++;
+      const paid = c.payments.find(p => p.periodYM === iterYM);
+      let overdue = false;
+      let dueThisMonth = false;
+
+      if (!paid) {
+        if (iterYM < currentYM) {
+          overdue = true;
+        } else if (iterYM === currentYM) {
+          if (idx >= 2 && currentDay > 10) {
+            overdue = true;
+          } else {
+            dueThisMonth = true;
+          }
+        }
+      }
+
+      items.push({
+        key: `mes_${iterYM}`,
+        cuotaNum: idx,
+        periodYM: iterYM,
+        label: `Mes #${idx} · ${formatMonthKey(iterYM)}${idx >= 2 ? " (Vto. 10)" : " (Mes inicio)"}`,
+        paid: !!paid,
+        payment: paid || null,
+        overdue,
+        dueThisMonth
+      });
+
+      iterYM = addMonths(iterYM, 1);
+    }
+
+    return items;
+  }
+
+  function getContractStatus(c) {
+    const schedule = getScheduleForContract(c);
+    const currentYM = getCurrentMonthKey();
+
+    const overdueCount = schedule.filter(s => s.overdue).length;
+    const dueThisMonthCount = schedule.filter(s => s.dueThisMonth).length;
+    const paidCount = c.payments.length;
+
+    let remainingCuotas = 0;
+    let remainingBalance = 0;
+
+    if (c.modalidad === "cuotas" || c.modalidad === "contado") {
+      remainingCuotas = Math.max(0, c.totalCuotas - paidCount);
+      const unitFinal = calcFinalAmount(c.basePrice, c.medioPago);
+      remainingBalance = remainingCuotas * unitFinal;
+    }
+
+    let deliveredThisMonth = 0;
+    let minUnits = 0;
+    let missingUnits = 0;
+
+    if (c.modalidad === "comodato") {
+      const combo = COMBOS[c.comboKey];
+      minUnits = combo.minUnits;
+      deliveredThisMonth = c.deliveries[currentYM] || 0;
+      missingUnits = Math.max(0, minUnits - deliveredThisMonth);
+    }
+
+    const hasDigitalPayments = c.payments.some(p => p.method === "digital") || c.medioPago === "digital";
+
+    return {
+      schedule,
+      overdueCount,
+      dueThisMonthCount,
+      paidCount,
+      remainingCuotas,
+      remainingBalance,
+      deliveredThisMonth,
+      minUnits,
+      missingUnits,
+      hasDigitalPayments
+    };
+  }
+
+  function registerDelivery(id, delta) {
+    const c = contracts.find(item => item.id === id);
+    if (!c || c.modalidad !== "comodato") return;
+
+    const currentYM = getCurrentMonthKey();
+    const minUnits = COMBOS[c.comboKey].minUnits;
+    const currentVal = c.deliveries[currentYM] || 0;
+    const nextVal = Math.max(0, Math.min(minUnits, currentVal + delta));
+
+    c.deliveries[currentYM] = nextVal;
+    saveData();
+    renderAll();
+  }
+
+  function openPayModal(id) {
+    const c = contracts.find(item => item.id === id);
+    if (!c) return;
+    activeModalContractId = id;
+
+    const st = getContractStatus(c);
+    const unpaid = st.schedule.filter(s => !s.paid);
+
+    if (unpaid.length === 0 && (c.modalidad === "comodato" || c.modalidad === "alquiler")) {
+      const lastYM = st.schedule.length > 0 ? st.schedule[st.schedule.length - 1].periodYM : c.startMonth;
+      const nextYM = addMonths(lastYM, 1);
+      unpaid.push({
+        key: `mes_${nextYM}`,
+        cuotaNum: st.schedule.length + 1,
+        periodYM: nextYM,
+        label: `Adelanto Mes #${st.schedule.length + 1} · ${formatMonthKey(nextYM)}`
+      });
+    }
+
+    if (unpaid.length === 0) {
+      alert("Este contrato ya tiene todas sus cuotas pagas.");
+      return;
+    }
+
+    document.getElementById("modalSubtitle").textContent =
+      `${c.domicilio}${c.referencia ? " (" + c.referencia + ")" : ""}`;
+
+    const sel = document.getElementById("payPeriodSelect");
+    sel.innerHTML = unpaid.map(u =>
+      `<option value="${u.periodYM}|${u.cuotaNum}">${u.label}</option>`
+    ).join("");
+
+    document.getElementById("payMethodSelect").value = c.medioPago;
+    document.getElementById("payDateInput").value = getTodayISO();
+    document.getElementById("payNoteInput").value = "";
+
+    updateModalAmount();
+    document.getElementById("payModal").classList.add("open");
+  }
+
+  function closePayModal() {
+    document.getElementById("payModal").classList.remove("open");
+    activeModalContractId = null;
+  }
+
+  function updateModalAmount() {
+    const c = contracts.find(item => item.id === activeModalContractId);
+    if (!c) return;
+    const method = document.getElementById("payMethodSelect").value;
+    const amount = calcFinalAmount(c.basePrice, method);
+    document.getElementById("modalFinalAmount").textContent = formatMoney(amount);
+  }
+
+  function confirmPayment() {
+    const c = contracts.find(item => item.id === activeModalContractId);
+    if (!c) return;
+
+    const [periodYM, cuotaNumStr] = document.getElementById("payPeriodSelect").value.split("|");
+    const cuotaNum = parseInt(cuotaNumStr, 10);
+    const method = document.getElementById("payMethodSelect").value;
+    const date = document.getElementById("payDateInput").value || getTodayISO();
+    const note = document.getElementById("payNoteInput").value.trim();
+    const amount = calcFinalAmount(c.basePrice, method);
+
+    c.payments.push({
+      periodYM,
+      cuotaNum,
+      date,
+      method,
+      amount,
+      note
+    });
+
+    c.payments.sort((a, b) => a.cuotaNum - b.cuotaNum);
+
+    saveData();
+    closePayModal();
+    renderAll();
+  }
+
+  function deleteLastPayment(id) {
+    const c = contracts.find(item => item.id === id);
+    if (!c || c.payments.length === 0) return;
+    if (!confirm("¿Anular el último pago registrado en este domicilio?")) return;
+    c.payments.pop();
+    saveData();
+    renderAll();
+  }
+
+  function deleteContract(id) {
+    const c = contracts.find(item => item.id === id);
+    if (!c) return;
+    if (!confirm(`¿Eliminar el registro de "${c.domicilio}"?`)) return;
+    contracts = contracts.filter(item => item.id !== id);
+    saveData();
+    renderAll();
+  }
+
+  function toggleHistory(id) {
+    const el = document.getElementById(`hist_${id}`);
+    if (el) el.classList.toggle("open");
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === filter);
+    });
+    renderList();
+  }
+
+  function renderSummary() {
+    let total = contracts.length;
+    let comodatos = 0, alquileres = 0, ventas = 0;
+    let vencidas = 0;
+    let pendientesMes = 0;
+    let bidonesFaltantes = 0;
+
+    contracts.forEach(c => {
+      if (c.modalidad === "comodato") comodatos++;
+      else if (c.modalidad === "alquiler") alquileres++;
+      else ventas++;
+
+      const st = getContractStatus(c);
+      vencidas += st.overdueCount;
+      pendientesMes += st.dueThisMonthCount;
+      bidonesFaltantes += st.missingUnits;
+    });
+
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statBreakdown").textContent =
+      `${comodatos} comodatos · ${alquileres} alquileres · ${ventas} ventas`;
+    document.getElementById("statVencidas").textContent = vencidas;
+    document.getElementById("statPendientesMes").textContent = pendientesMes;
+    document.getElementById("statBidonesFaltantes").textContent = bidonesFaltantes;
+  }
+
+  function renderList() {
+    const container = document.getElementById("clientList");
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const currentYM = getCurrentMonthKey();
+
+    const filtered = contracts.filter(c => {
+      const matchText =
+        c.domicilio.toLowerCase().includes(query) ||
+        (c.referencia && c.referencia.toLowerCase().includes(query));
+      if (!matchText) return false;
+
+      const st = getContractStatus(c);
+      if (currentFilter === "vencidas") return st.overdueCount > 0;
+      if (currentFilter === "pendientes_pago") return st.dueThisMonthCount > 0 || st.overdueCount > 0;
+      if (currentFilter === "faltan_bidones") return c.modalidad === "comodato" && st.missingUnits > 0;
+      if (currentFilter === "digitales") return st.hasDigitalPayments;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p><strong>No hay domicilios para mostrar en esta vista.</strong></p>
+          <p style="font-size:0.88rem; margin-top:4px;">Registrá un nuevo equipo arriba o cambiá el filtro seleccionado.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(c => {
+      const st = getContractStatus(c);
+      const unitAmount = calcFinalAmount(c.basePrice, c.medioPago);
+
+      let cardStatusClass = "status-ok";
+      if (st.overdueCount > 0) cardStatusClass = "status-vencida";
+      else if (st.dueThisMonthCount > 0 || st.missingUnits > 0) cardStatusClass = "status-pendiente";
+
+      let modLabel = "";
+      if (c.modalidad === "comodato") {
+        modLabel = `Comodato · Combo ${COMBOS[c.comboKey].label}`;
+      } else if (c.modalidad === "alquiler") {
+        modLabel = "Alquiler Mensual";
+      } else if (c.modalidad === "cuotas") {
+        modLabel = `Venta en ${c.totalCuotas} Cuotas`;
+      } else {
+        modLabel = "Venta al Contado";
+      }
+
+      const badges = [];
+      badges.push(`<span class="badge badge-info">${modLabel}</span>`);
+      badges.push(`<span class="badge badge-neutral">${c.medioPago === "digital" ? "Digital (+IVA)" : "Efectivo (Sin IVA)"}</span>`);
+
+      if (st.overdueCount > 0) {
+        badges.push(`<span class="badge badge-danger">${st.overdueCount} vencida(s)</span>`);
+      } else if (st.dueThisMonthCount > 0) {
+        badges.push(`<span class="badge badge-warning">Pendiente ${formatMonthKey(currentYM)}</span>`);
+      } else {
+        badges.push(`<span class="badge badge-success">Pagos al día</span>`);
+      }
+
+      if (c.modalidad === "comodato") {
+        if (st.missingUnits > 0) {
+          badges.push(`<span class="badge badge-warning">Faltan ${st.missingUnits} bidón(es)</span>`);
+        } else {
+          badges.push(`<span class="badge badge-success">Mínimo mensual cubierto</span>`);
+        }
+      }
+
+      let financeHTML = `
+        <div class="info-block">
+          <div class="title">Estado de Cuenta</div>
+          <div>Importe habitual: <strong>${formatMoney(unitAmount)}</strong></div>
+      `;
+
+      if (c.modalidad === "cuotas") {
+        financeHTML += `
+          <div>Cuotas pagas: <strong>${st.paidCount} de ${c.totalCuotas}</strong> (Faltan <strong>${st.remainingCuotas}</strong>)</div>
+          <div>Saldo restante estimado: <strong>${formatMoney(st.remainingBalance)}</strong></div>
+        `;
+      } else if (c.modalidad === "contado") {
+        financeHTML += `
+          <div>Estado: <strong>${st.paidCount >= 1 ? "Saldado" : "Pendiente de cobro"}</strong></div>
+        `;
+      } else {
+        const lastPay = c.payments[c.payments.length - 1];
+        financeHTML += `
+          <div>Meses abonados: <strong>${st.paidCount}</strong></div>
+          <div>Último pago: <strong>${lastPay ? `${formatMonthKey(lastPay.periodYM)} (${lastPay.method === "digital" ? "Digital" : "Efectivo"})` : "Sin pagos aún"}</strong></div>
+        `;
+      }
+      financeHTML += `</div>`;
+
+      let secondBlockHTML = "";
+      if (c.modalidad === "comodato") {
+        const pct = Math.round((st.deliveredThisMonth / st.minUnits) * 100);
+        secondBlockHTML = `
+          <div class="info-block">
+            <div class="title">Consumo Mínimo (${formatMonthKey(currentYM)})</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>Entregados: <strong>${st.deliveredThisMonth} / ${st.minUnits}</strong> (${COMBOS[c.comboKey].litros})</span>
+              <span>Faltan: <strong style="color:${st.missingUnits > 0 ? "var(--danger)" : "var(--success)"}">${st.missingUnits}</strong></span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill ${st.missingUnits === 0 ? "complete" : ""}" style="width:${pct}%"></div>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button type="button" class="btn-outline btn-sm" onclick="registerDelivery('${c.id}', -1)" ${st.deliveredThisMonth === 0 ? "disabled" : ""}>-1</button>
+              <button type="button" class="btn-primary btn-sm" onclick="registerDelivery('${c.id}', 1)" ${st.missingUnits === 0 ? "disabled" : ""}>+1 Bidón</button>
+              <button type="button" class="btn-success btn-sm" onclick="registerDelivery('${c.id}', ${st.missingUnits})" ${st.missingUnits === 0 ? "disabled" : ""}>Completar mínimo</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const nextUnpaid = st.schedule.find(s => !s.paid);
+        secondBlockHTML = `
+          <div class="info-block">
+            <div class="title">Próximo Vencimiento</div>
+            <div>${nextUnpaid
+              ? `<strong>${nextUnpaid.label}</strong>`
+              : `<strong>Sin cuotas pendientes a la fecha</strong>`
+            }</div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">
+              Inicio: ${c.fechaInicio.split("-").reverse().join("/")} · Regla: 1ª en mes inicio, 2ª+ del 1 al 10.
+            </div>
+          </div>
+        `;
+      }
+
+      const historyRows = c.payments.length > 0
+        ? c.payments.map(p => `
+            <tr>
+              <td>#${p.cuotaNum} (${formatMonthKey(p.periodYM)})</td>
+              <td>${p.date.split("-").reverse().join("/")}</td>
+              <td><strong>${p.method === "digital" ? "Digital (+IVA)" : "Efectivo"}</strong></td>
+              <td><strong>${formatMoney(p.amount)}</strong></td>
+              <td>${escapeHTML(p.note || "-")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:var(--muted);">Aún no hay cobros registrados en este domicilio.</td></tr>`;
+
+      const canPayMore = !(c.modalidad === "contado" && st.paidCount >= 1) &&
+                         !(c.modalidad === "cuotas" && st.paidCount >= c.totalCuotas);
+
+      return `
+        <article class="client-card ${cardStatusClass}">
+          <div class="client-top">
+            <div>
+              <div class="client-address">${escapeHTML(c.domicilio)}</div>
+              <div class="client-meta">
+                ${c.referencia ? `Ref: ${escapeHTML(c.referencia)} · ` : ""}Alta: ${c.fechaInicio.split("-").reverse().join("/")}
+              </div>
+            </div>
+            <div class="badges">${badges.join("")}</div>
+          </div>
+
+          <div class="client-body">
+            ${financeHTML}
+            ${secondBlockHTML}
+          </div>
+
+          <div class="client-actions">
+            <button type="button" class="btn-outline btn-sm" onclick="toggleHistory('${c.id}')">
+              Historial de pagos (${c.payments.length})
+            </button>
+            ${canPayMore
+              ? `<button type="button" class="btn-success btn-sm" onclick="openPayModal('${c.id}')">Registrar Pago</button>`
+              : ""
+            }
+            <button type="button" class="btn-danger-ghost" onclick="deleteContract('${c.id}')">Eliminar</button>
+          </div>
+
+          <div class="history-box" id="hist_${c.id}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Detalle de cobros (para transcribir a BD / Planilla de calle)</strong>
+              ${c.payments.length > 0
+                ? `<button type="button" class="btn-danger-ghost" onclick="deleteLastPayment('${c.id}')">Deshacer último pago</button>`
+                : ""
+              }
+            </div>
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Cuota / Período</th>
+                  <th>Fecha Cobro</th>
+                  <th>Medio</th>
+                  <th>Importe</th>
+                  <th>Nota</th>
+                </tr>
+              </thead>
+              <tbody>${historyRows}</tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function renderAll() {
+    renderSummary();
+    renderList();
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(contracts, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `respaldo-dispensers-${getTodayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!Array.isArray(data)) throw new Error("Formato inválido");
+        if (confirm(`Se cargarán ${data.length} domicilio(s) y se reemplazarán los actuales. ¿Continuar?`)) {
+          contracts = data;
+          saveData();
+          renderAll();
+        }
+      } catch (err) {
+        alert("El archivo seleccionado no es un respaldo válido.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+</script>
+
+</body>
+</html>
